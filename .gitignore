@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.venv/
+*.nup
+*.nup.*
+NUPStudio.ini
+cache/
+TUNEADOS/
+NUPStudio.log
+SALIDA/
+_subida/
+.pytest_cache/
