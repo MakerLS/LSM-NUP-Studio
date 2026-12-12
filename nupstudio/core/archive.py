@@ -60,6 +60,7 @@ def bundle_name(title_id: str | int, tag: str = "") -> str:
 
 PUBLISH_DIR = "TUNEADOS"      # copia de trabajo: carpeta RAW (base/updates/dlc) + NUPs
 FINAL_DIR = "SALIDA"          # lo que se sube: NUP elegido + carpeta (nx2-flow o RAW)
+SD_GAMES = "nx2-flow/games"   # dentro de cada carpeta de SALIDA: la ruta exacta de la SD (nx2-flow y N Launcher)
 LIBRARY_DIR = "JUEGOTEKA"     # destino final de TUNEADOS\[TID] una vez publicado (se puede cambiar en Ajustes)
 
 
@@ -196,7 +197,9 @@ def volumes_7z(src_dir: str, archive_name: str, part_size: int, out_dir: str,
 # --- publicar -------------------------------------------------------------------------
 def _publish(tag: str, title_id, site_dir: str, fill, progress, cancelled, area: str = PUBLISH_DIR) -> list[str]:
     """Monta el contenido con fill(staging) en una zona temporal y la mueve a
-    TUNEADOS/[TID]/[TID][tag] (o SALIDA/…). Devuelve lo que queda dentro."""
+    TUNEADOS/[TID]/[TID][tag] (o SALIDA/…). Devuelve lo que queda dentro.
+    En SALIDA, lo de la consola va en «nx2-flow/games/» dentro de la carpeta: se copia tal cual a la raíz de la SD."""
+    sub = SD_GAMES if (area == FINAL_DIR and tag != RAW_FILES_TAG) else ""
     out_dir = publish_dir(site_dir, title_id, tag, area)
     precheck(site_dir, title_id, tag, area)
     parent = os.path.dirname(out_dir)
@@ -204,13 +207,16 @@ def _publish(tag: str, title_id, site_dir: str, fill, progress, cancelled, area:
     shutil.rmtree(staging, ignore_errors=True)
     os.makedirs(staging)
     try:
-        fill(staging)
+        target = os.path.join(staging, *sub.split("/")) if sub else staging
+        os.makedirs(target, exist_ok=True)
+        fill(target)
         if os.path.isdir(out_dir):             # existe pero vacía (precheck ya lo comprobó)
             os.rmdir(out_dir)
         os.replace(staging, out_dir)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
-    return sorted(os.path.join(out_dir, f) for f in os.listdir(out_dir))
+    inner = os.path.join(out_dir, *sub.split("/")) if sub else out_dir
+    return sorted(os.path.join(inner, f) for f in os.listdir(inner))
 
 
 def publish_nup(nup_paths: list[str], title_id, site_dir: str, progress=None, cancelled=None,
@@ -243,7 +249,7 @@ def publish_nup(nup_paths: list[str], title_id, site_dir: str, progress=None, ca
 def publish_nx2flow(pkgs, title_id, site_dir: str, name: str, title: str, publisher: str, version: str,
                     icon: bytes | None, nacp: bytes | None, progress=None, cancelled=None,
                     fat32: bool = False) -> list[str]:
-    """SALIDA/[TID]/[TID][FILES][NX2-FLOW]/<name>/: carpeta para nx2-flow (exefs enlazado, romfs.bin nuevo, info.txt)."""
+    """SALIDA/[TID]/[TID][FILES][NX2-FLOW]/nx2-flow/games/<name>/: carpeta para nx2-flow (exefs enlazado, romfs.bin nuevo, info.txt)."""
     from . import nx2flow
 
     def fill(staging):

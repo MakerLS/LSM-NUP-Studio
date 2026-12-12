@@ -58,14 +58,16 @@ def publish_summary(pr, tid: str) -> list[str]:
     by_tag = {v.tag: v for v in pr.variants}
     lines = [tr("Guardado en: {path}", path=pr.root),
              f"  {bundle_name(tid, raw.tag)}: «{raw.names[0]}» · {fmt_size(sum(r.size for r in raw.nups))}",
-             "", tr("Para subir: {path}", path=pr.final_root)]
+             "", tr("Para subir: {path}", path=pr.final_root),
+             "  " + tr("Lo de la consola ya va en nx2-flow\\games: copia el contenido de su carpeta a la raíz de la SD.")]
+    sd = "nx2-flow\\games\\"
     for tag, paths in pr.final_nups:
         v = by_tag.get(tag)
         size = f" · {fmt_size(sum(r.size for r in v.nups))}" if v else ""
-        lines.append(f"  {bundle_name(tid, tag)}: «{os.path.basename(paths[0])}»{size} (N Launcher)")
+        lines.append(f"  {bundle_name(tid, tag)}: «{sd}{os.path.basename(paths[0])}»{size} (N Launcher · nx2-flow)")
     for tag, paths in pr.final_folders:
         kind = "RAW" if tag == RAW_FILES_TAG else "nx2-flow"
-        lines.append(f"  {bundle_name(tid, tag)}: «{os.path.basename(paths[0])}» ({kind})")
+        lines.append(f"  {bundle_name(tid, tag)}: «{'' if tag == RAW_FILES_TAG else sd}{os.path.basename(paths[0])}» ({kind})")
     return lines
 
 

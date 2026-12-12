@@ -335,5 +335,6 @@
  "Falta el módulo '{name}'": "The '{name}' module is missing",
  "No hay paquetes que escribir": "No packages to write",
  "Ya existe: {path}": "Already exists: {path}",
- "cambió durante el empaquetado": "changed while packing"
+ "cambió durante el empaquetado": "changed while packing",
+ "Lo de la consola ya va en nx2-flow\\games: copia el contenido de su carpeta a la raíz de la SD.": "Console files already go in nx2-flow\\games: copy the contents of their folder to the root of the SD card."
 }

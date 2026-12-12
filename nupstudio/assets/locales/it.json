@@ -335,5 +335,6 @@
  "Falta el módulo '{name}'": "Manca il modulo '{name}'",
  "No hay paquetes que escribir": "Nessun pacchetto da scrivere",
  "Ya existe: {path}": "Esiste già: {path}",
- "cambió durante el empaquetado": "è cambiato durante l'impacchettamento"
+ "cambió durante el empaquetado": "è cambiato durante l'impacchettamento",
+ "Lo de la consola ya va en nx2-flow\\games: copia el contenido de su carpeta a la raíz de la SD.": "I file per la console sono già in nx2-flow\\games: copia il contenuto della loro cartella nella radice della scheda SD."
 }

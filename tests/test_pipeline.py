@@ -52,7 +52,7 @@ def test_preparados_raw_only_publicar_chosen(tmp_path):
     assert sorted(os.listdir(pub2)) == [f"[{TIDS}][FILES][NX2-FLOW]", f"[{TIDS}][NUP][ZSTD][MAX]", "info.txt"]
     assert [v.names[0] for v in r2.variants] == ["J [v65536 + DLCs] [RAW].nup", "J [v65536 + DLCs] [ZSTD].nup"]
     assert os.path.exists(tmp_path / "J [v65536 + DLCs] [RAW].nup")       # NUP RAW local (Empaquetar)
-    zst = os.path.join(pub2, f"[{TIDS}][NUP][ZSTD][MAX]", "J [v65536 + DLCs] [ZSTD].nup")
+    zst = os.path.join(pub2, f"[{TIDS}][NUP][ZSTD][MAX]", "nx2-flow", "games", "J [v65536 + DLCs] [ZSTD].nup")
     assert r2.final_nup == [zst]
     from nupstudio.core.reader import NupReader
     with NupReader(zst) as rd:
@@ -176,7 +176,7 @@ def test_publicar_for_n_launcher_and_nx2flow(tmp_path):
     prep = r.variants[0].published[0]
     assert os.path.basename(r.final_nup[0]) == os.path.basename(prep)
     assert os.path.samefile(r.final_nup[0], prep)                           # enlace duro: 0 bytes extra
-    game = os.path.join(root, f"[{TIDS}][FILES][NX2-FLOW]", "Pokemon - Prueba")       # nombre como lo hace nx2-flow
+    game = os.path.join(root, f"[{TIDS}][FILES][NX2-FLOW]", "nx2-flow", "games", "Pokemon - Prueba")       # nombre como lo hace nx2-flow
     assert sorted(os.listdir(game)) == ["exefs", "icon.jpg", "info.txt", "romfs.bin"]
     assert "main" in os.listdir(os.path.join(game, "exefs"))
     assert "rtld.stub" in os.listdir(os.path.join(game, "exefs"))
@@ -473,3 +473,41 @@ def test_salida_todas(tmp_path):
             assert rd.files
     h = read_header(os.path.join(r.final_root, "info.txt"))
     assert "ZSTD MAX" in h["CONTENIDO_NUP"] and "LZ4B" in h["CONTENIDO_NUP"] and "(RAW)" in h["CONTENIDO_CARPETA"]
+
+
+def test_switch1_completo(tmp_path, monkeypatch):
+    """Un dump de Switch 1 (Title ID 0100…): mismo formato NUP v1, todo el camino igual (sin probar en consola)."""
+    import test_core as C
+    from nupstudio.core.ops import verify
+    from nupstudio.core.pipeline import ALL_FOLDERS, ALL_FORMATS
+    from nupstudio.core.reader import NupReader
+    from nupstudio.core.sources import discover
+    tid1 = 0x0100ABCD12340000
+    monkeypatch.setattr(C, "TID", tid1)
+    d = C.make_dump(tmp_path)
+    os.rename(os.path.join(d, "dlc", "0400123456789001"), os.path.join(d, "dlc", "0100ABCD12341001"))
+    pkgs = discover(d)
+    assert {f"{p.title_id:016X}"[:4] for p in pkgs} == {"0100"}
+    r = publish_from_raw_folder(d, AppMeta(title="Juego S1", display_version="v1"), f"{tid1:016X}",
+                                str(tmp_path / "s"), formats=ALL_FORMATS, folders=ALL_FOLDERS)
+    for _t, paths in r.final_nups:
+        with NupReader(paths[0]) as rd:
+            assert not verify(rd)                      # sin errores
+    info = open(os.path.join(r.final_folders[0][1][0], "info.txt"), encoding="utf-8").read()
+    assert "0100ABCD12340000" in info.upper()
+
+
+def test_salida_lista_para_la_sd(tmp_path):
+    """Cada carpeta de SALIDA para la consola lleva la ruta exacta de la SD: nx2-flow/games/… (se pega en la raíz)."""
+    from nupstudio.core.pipeline import ALL_FOLDERS
+    d = make_dump(tmp_path)
+    r = publish_from_raw_folder(d, AppMeta(title="Juego"), TIDS, str(tmp_path / "a"),
+                                formats=[("raw", 0), ("lz4b", 0)], folders=ALL_FOLDERS)
+    for tag, paths in r.final_nups:
+        top = os.path.join(r.final_root, f"[{TIDS}][{tag}]")
+        assert os.listdir(top) == ["nx2-flow"] and os.listdir(os.path.join(top, "nx2-flow")) == ["games"]
+        assert all(os.path.dirname(p) == os.path.join(top, "nx2-flow", "games") for p in paths)
+    nx2 = os.path.join(r.final_root, f"[{TIDS}][FILES][NX2-FLOW]")
+    assert os.listdir(os.path.join(nx2, "nx2-flow", "games")) == ["Juego"]
+    raw = os.path.join(r.final_root, f"[{TIDS}][FILES][RAW]")
+    assert os.listdir(raw) == ["Juego"]                       # la RAW no es para la consola: igual que antes
