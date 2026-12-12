@@ -9,7 +9,7 @@ NUP v1 de los dumps sin cifrar de Nintendo Switch 2, y los deja
 listos para la consola: un NUP para **N Launcher** y/o una carpeta para **nx2-flow**.
 
 Versión 1.0 · Windows 10/11 de 64 bits · Portátil: no se instala y lo guarda todo en su propia carpeta.
-Interfaz en español, English, Français, Deutsch, Italiano y Português.
+Interfaz en Español, English, Français, Deutsch, Italiano y Português.
 
 ### Qué hace
 
