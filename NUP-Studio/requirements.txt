@@ -1,0 +1,6 @@
+PySide6-Essentials>=6.8
+zstandard>=0.22
+lz4>=4.3
+Pillow>=10.0
+cryptography>=42
+comtypes>=1.4; sys_platform == "win32"

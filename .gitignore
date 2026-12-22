@@ -13,3 +13,10 @@ NUPStudio.log
 SALIDA/
 _subida/
 .pytest_cache/
+KEYS/
+*.keys
+_convertir/
+logs/
+CARATULAS/
+MASCARAS/
+JUEGOTEKA/
