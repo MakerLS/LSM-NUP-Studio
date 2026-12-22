@@ -371,12 +371,9 @@
  "El XCI no tiene partición «secure»": "Le XCI n'a pas de partition « secure »",
  "Este juego necesita claves más nuevas (clave maestra {n}): actualiza KEYS\\prod.keys.": "Ce jeu nécessite des clés plus récentes (clé maître {n}) : mettez à jour KEYS\\prod.keys.",
  "Este juego necesita claves más nuevas (las del firmware {fw} o superior): actualiza KEYS\\prod.keys.": "Ce jeu nécessite des clés plus récentes (celles du firmware {fw} ou ultérieur) : mettez à jour KEYS\\prod.keys.",
- "No hay claves: pon tu prod.keys en {path}": "Pas de clés : placez votre prod.keys dans {path}",
  "{n} title keys": "{n} title keys",
  "KEYS\\prod.keys no tiene «header_key»: no parece un prod.keys completo.": "KEYS\\prod.keys n'a pas de « header_key » : ce ne semble pas être un prod.keys complet.",
  "KEYS\\prod.keys no tiene las claves «key_area_key_…»: no parece un prod.keys completo.": "KEYS\\prod.keys n'a pas les clés « key_area_key_… » : ce ne semble pas être un prod.keys complet.",
- "Claves listas (hasta firmware {fw})": "Clés prêtes (jusqu'au firmware {fw})",
- "Claves listas": "Clés prêtes",
  "Tipo de cifrado de NCA no admitido ({n})": "Type de chiffrement NCA non pris en charge ({n})",
  "La sección no es un RomFS": "La section n'est pas un RomFS",
  "La actualización necesita su juego base para reconstruir el RomFS": "La mise à jour a besoin de son jeu de base pour reconstruire le RomFS",
@@ -525,5 +522,8 @@
  "Al pasar a la SD para NX2-Flow, se compone la portada y la caja del juego con el icono en grande, el nombre y el editor, y se ponen en nx2-flow\\covers de la SD.": "Lors du passage sur la SD pour NX2-Flow, la jaquette et la boîte du jeu sont composées avec la grande icône, le nom et l'éditeur, et placées dans nx2-flow\\covers sur la SD.",
  "Los juegos de SALIDA, en los formatos que haya: uno por juego. Por defecto, el recomendado para el lanzador elegido; los demás solo se pueden marcar si están.": "Les jeux de SALIDA, dans les formats disponibles : un par jeu. Par défaut, celui recommandé pour le lanceur choisi ; les autres ne peuvent être cochés que s'ils existent.",
  "Los NUP y la carpeta RAW, a su carpeta de juegos.": "Les NUP et le dossier RAW vont dans son dossier de jeux.",
- "Los NUP RAW y LZ4B, preparados para LayeredFS; la carpeta RAW, a su carpeta de juegos; y con sus carátulas.": "Les NUP RAW et LZ4B, préparés pour LayeredFS ; le dossier RAW, dans son dossier de jeux ; et avec leurs jaquettes."
+ "Los NUP RAW y LZ4B, preparados para LayeredFS; la carpeta RAW, a su carpeta de juegos; y con sus carátulas.": "Les NUP RAW et LZ4B, préparés pour LayeredFS ; le dossier RAW, dans son dossier de jeux ; et avec leurs jaquettes.",
+ "No hay claves: pon el prod.keys de tu Switch 1 (no el de Switch 2) en {path}": "Pas de clés : mettez le prod.keys de votre Switch 1 (pas celui de la Switch 2) dans {path}",
+ "Claves de Switch 1 listas (hasta firmware {fw})": "Clés de Switch 1 prêtes (jusqu'au firmware {fw})",
+ "Claves de Switch 1 listas": "Clés de Switch 1 prêtes"
 }

@@ -10,7 +10,7 @@
   los temas oscuro y claro siguen ahí.
 - **Barra lateral en recuadros**, uno por apartado, e **iconos nuevos** (chips, pistas y conexiones), también el del
   programa.
-- **Convertir a NUP (Switch 1)**: NSP, NSZ, XCI y XCZ a NUP, con tus claves en `KEYS\prod.keys`. Junta
+- **Convertir a NUP (Switch 1)**: NSP, NSZ, XCI y XCZ a NUP, con las claves de tu Switch 1 en `KEYS\prod.keys` (el de Switch 2 no sirve). Junta
   el juego base, la actualización más alta y sus DLC en un único NUP; la actualización se reconstruye
   entera sobre el juego base.
 - **NUP Uplink** (NRO para Switch 2 con kaiHEN, en `NUP-Uplink`): la SD de la consola en el PC
@@ -58,7 +58,7 @@
   the background that only falls through the empty space, never over anything. It can be turned off in Settings;
   the dark and light themes are still there.
 - **Sidebar in boxes**, one per section, and **new icons** (chips, traces and connections), the program's too.
-- **Convert to NUP (Switch 1)**: NSP, NSZ, XCI and XCZ to NUP, with your keys in `KEYS\prod.keys`. The
+- **Convert to NUP (Switch 1)**: NSP, NSZ, XCI and XCZ to NUP, with your Switch 1 keys in `KEYS\prod.keys` (a Switch 2 one won't do). The
   base game, the highest update and its DLC go into a single NUP; the update is rebuilt in full on top
   of the base game.
 - **NUP Uplink** (Switch 2 NRO for kaiHEN, in `NUP-Uplink`): the console's SD card on the PC

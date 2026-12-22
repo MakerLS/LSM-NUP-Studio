@@ -96,21 +96,23 @@ def need_newer(idx: int) -> str:
 def status(site: str) -> tuple[bool, str]:
     """(¿hay claves?, texto para la pestaña)."""
     if not find(site):
-        return False, tr("No hay claves: pon tu prod.keys en {path}", path=os.path.join(keys_dir(site), ""))
+        return False, tr("No hay claves: pon el prod.keys de tu Switch 1 (no el de Switch 2) en {path}",
+                         path=os.path.join(keys_dir(site), ""))
     try:
         k = load(site)
     except Nx1Error as e:
         return False, str(e)
     fw = FIRMWARE.get(k.max_generation())
     extra = (" · " + tr("{n} title keys", n=len(k.titlekeys))) if k.titlekeys else ""
-    return True, (tr("Claves listas (hasta firmware {fw})", fw=fw) if fw else tr("Claves listas")) + extra
+    return True, (tr("Claves de Switch 1 listas (hasta firmware {fw})", fw=fw) if fw else tr("Claves de Switch 1 listas")) + extra
 
 
 def load(site: str) -> Keys:
     d = keys_dir(site)
     p = find(site)
     if not p:
-        raise Nx1Error(tr("No hay claves: pon tu prod.keys en {path}", path=os.path.join(d, "")))
+        raise Nx1Error(tr("No hay claves: pon el prod.keys de tu Switch 1 (no el de Switch 2) en {path}",
+                          path=os.path.join(d, "")))
     with open(p, encoding="utf-8", errors="replace") as fh:
         raw = parse(fh.read())
     hk = raw.get("header_key")

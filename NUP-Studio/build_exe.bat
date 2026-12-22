@@ -120,16 +120,6 @@ set "ZIPNAME=%APPNAME: =_%_v%VER%_Windows_x64.zip"
 if exist "dist\%ZIPNAME%" del /q "dist\%ZIPNAME%"
 powershell -NoProfile -Command "Compress-Archive -LiteralPath '%NEW%' -DestinationPath 'dist\%ZIPNAME%'" || goto :error
 echo ZIP para publicar: dist\%ZIPNAME%
-rem y el del NRO solo: al descomprimirlo sale switch\nup-uplink\nup-uplink.nro, para la raiz de la SD
-set "NROSTAGE=build\nrozip"
-if exist "%NROSTAGE%" rmdir /s /q "%NROSTAGE%"
-set "NROZIPNAME=NUP_Uplink_v%VER%.zip"
-if exist "dist\%NROZIPNAME%" del /q "dist\%NROZIPNAME%"
-if exist "%NROSRC%" mkdir "%NROSTAGE%\switch\nup-uplink"
-if exist "%NROSRC%" copy /y "%NROSRC%" "%NROSTAGE%\switch\nup-uplink\" >nul
-if exist "%NROSRC%" powershell -NoProfile -Command "Compress-Archive -Path '%NROSTAGE%\switch' -DestinationPath 'dist\%NROZIPNAME%'" || goto :error
-if exist "%NROSRC%" echo ZIP del NRO: dist\%NROZIPNAME%
-if exist "%NROSTAGE%" rmdir /s /q "%NROSTAGE%"
 :nozip
 rmdir /s /q "%OUT%"
 
