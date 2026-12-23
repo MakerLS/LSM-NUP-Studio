@@ -10,8 +10,8 @@ import shutil
 
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPixmap
-from PySide6.QtWidgets import (QFrame, QHBoxLayout, QHeaderView, QLabel, QMessageBox, QPushButton, QTreeWidget,
-                               QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPushButton,
+                               QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from ... import edicion, log
 from ...core import format as F
@@ -141,10 +141,18 @@ class ArtPanel(QFrame):
         v = QVBoxLayout(self)
         v.setContentsMargins(12, 10, 12, 10)
         v.setSpacing(6)
-        self.name = QLabel()
-        self.name.setObjectName("h2")
-        self.name.setWordWrap(True)
+        self.name = QLineEdit()                         # el nombre: se puede cambiar aquí o con doble clic en la lista
+        self.name.setObjectName("title_edit")
+        self.name.setStyleSheet("QLineEdit#title_edit { font-size: 12pt; font-weight: 600; }")
+        self.name.setToolTip(tr("El nombre del juego: se usa en el .nup, las carpetas, el info.txt y el título "
+                                "que enseñan los lanzadores. El control.nacp del juego no se toca."))
+        self.name.textEdited.connect(self._renamed)
         v.addWidget(self.name)
+        self.b_reset = QPushButton(tr("Restaurar"))
+        self.b_reset.setToolTip(tr("Volver al nombre del juego"))
+        self.b_reset.clicked.connect(self._restore)
+        self.b_reset.setVisible(False)
+        v.addWidget(self.b_reset, 0, Qt.AlignLeft)
         v.addWidget(QLabel("<b>" + tr("Icono") + "</b>"))
         self.icon = IconView(104, accept_drops=True)
         self.icon.dropped.connect(self._icon_file)
@@ -164,15 +172,30 @@ class ArtPanel(QFrame):
         self.g = g
         for b in self.b_src:
             b.setEnabled(g is not None)
+        self.name.setEnabled(g is not None)
         if g is None:
             self.name.setText(tr("Elige un juego de la lista"))
+            self.b_reset.setVisible(False)
             self.icon.set_bytes(None)
             self.box.set_game("", "", None)
             return
         title = self.page.current_title(g)
         self.name.setText(title)
+        self.name.setCursorPosition(0)
+        self.b_reset.setVisible(title != (g.title or g.tid))
         self.icon.set_bytes(g.icon)
         self.box.set_game(g.tid, title, g.icon, g.publisher or "")
+
+    def _renamed(self, text: str):
+        if self.g:
+            self.page.rename(self.g, text.strip())
+            self.b_reset.setVisible(self.page.current_title(self.g) != (self.g.title or self.g.tid))
+            self.box.set_game(self.g.tid, self.page.current_title(self.g), self.g.icon, self.g.publisher or "")
+
+    def _restore(self):
+        if self.g:
+            self.page.rename(self.g, self.g.title or self.g.tid)
+            self.show_game(self.g)
 
     # icono a mano: se guarda en el juego (va al NUP, a la carpeta y a la carátula compuesta)
     def _set_icon(self, data: bytes):
@@ -439,6 +462,14 @@ class ConvertPage(QWidget):
         it = self.tree.currentItem()
         tid = it.data(0, Qt.UserRole) if it else None
         return next((g for g in self.games if g.tid == tid and g.ok), None)
+
+    def rename(self, g, name: str) -> None:
+        """El nombre escrito en el panel, a la lista (vacío: se queda el del juego)."""
+        it = self._items.get(g.tid)
+        if it is not None:
+            self.tree.blockSignals(True)
+            it.setText(0, name or g.title or g.tid)
+            self.tree.blockSignals(False)
 
     def current_title(self, g) -> str:
         it = self._items.get(g.tid)

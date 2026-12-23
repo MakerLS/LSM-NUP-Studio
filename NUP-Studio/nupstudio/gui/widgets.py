@@ -435,15 +435,15 @@ def run_async(fn: Callable, on_ok: Callable | None = None, on_err: Callable | No
 ALL_COLOR = "#ff8a3d"      # TODAS / AMBAS: todo de una vez (tarda mucho más)
 
 
-def highlight_raw(cb) -> None:
-    """Primera opción de un desplegable (la recomendada: RAW en compresión, exFAT en tarjeta SD) destacada
-    en dorado y negrita, en la lista y cuando está elegida. La de «generarlo todo» (TODAS), en naranja
+def highlight_raw(cb, best: int = 0) -> None:
+    """La opción por defecto de un desplegable (la primera, salvo que se diga otra: LZ4B en compresión, exFAT en
+    tarjeta SD) destacada en dorado y negrita, en la lista y cuando está elegida. La de «generarlo todo» (TODAS), en naranja
     y negrita. Sin avisos."""
     from PySide6.QtGui import QBrush, QColor, QFont
     from .theme import gold
     f = QFont(cb.font())
     f.setBold(True)
-    colors = {0: gold()}
+    colors = {max(best, 0): gold()}
     for k in range(cb.count()):
         if cb.itemData(k) == "all":
             colors[k] = ALL_COLOR
@@ -477,9 +477,9 @@ def sd_combo() -> "QComboBox":
     return cb
 
 
-def comp_combo() -> "QComboBox":
-    """Compresión del NUP que va a SALIDA: RAW (por defecto, en dorado), ZSTD mínima/balanceada/máxima o LZ4B.
-    El NUP RAW de TUNEADOS se genera siempre."""
+def comp_combo(default: str | None = None) -> "QComboBox":
+    """Compresión del NUP que va a SALIDA: RAW, ZSTD mínima/balanceada/máxima o LZ4B. La de por defecto (LZ4B en
+    Extraer, Crear y Convertir), en dorado. El NUP RAW de TUNEADOS se genera siempre."""
     from PySide6.QtWidgets import QComboBox
     from ..core.policy import ZSTD_LEVELS
     cb = QComboBox()
@@ -491,7 +491,7 @@ def comp_combo() -> "QComboBox":
     cb.setToolTip(tr("El NUP RAW de TUNEADOS se genera siempre. A SALIDA va el NUP con la compresión elegida: "
                      "RAW, ZSTD [NUP][ZSTD][MIN|MED|MAX] (SPEC v1; el nivel solo cambia el tiempo y el tamaño) o "
                      "LZ4B [NUP][LZ4B] (extensión de NX2-Flow). TODAS: un NUP de cada."))
-    highlight_raw(cb)
+    highlight_raw(cb, cb.findData(default) if default else 0)
     return cb
 
 
@@ -540,15 +540,16 @@ class OutputRow(QWidget):
     Cada casilla habilita su desplegable; sin marcar, eso no se genera en SALIDA (TUNEADOS no cambia)."""
     changed = Signal()
 
-    def __init__(self):
+    def __init__(self, comp_default: str | None = "lz4b"):
         super().__init__()
         from PySide6.QtWidgets import QCheckBox
+        self._comp_default = comp_default              # la compresión de por defecto: LZ4B (None: RAW)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(6)
         self.ck_nup = QCheckBox("NUP")
         self.ck_nup.setToolTip(tr("Marcado: en SALIDA va el NUP con la compresión elegida."))
-        self.cb_comp = comp_combo()
+        self.cb_comp = comp_combo(comp_default)
         self.ck_dir = QCheckBox(tr("Carpeta"))
         self.ck_dir.setToolTip(tr("Marcado: en SALIDA va la carpeta del tipo elegido."))
         self.cb_dir = folder_combo()
@@ -569,16 +570,18 @@ class OutputRow(QWidget):
         self.reset()
 
     def reset(self) -> None:
-        """Lo de por defecto, cada vez que se abre un NUP o una carpeta: todo marcado, RAW, NX2-Flow, exFAT."""
+        """Lo de por defecto, cada vez que se abre un NUP o una carpeta: todo marcado, LZ4B, N Launcher, exFAT."""
         for w in (self.ck_nup, self.ck_dir, self.cb_comp, self.cb_dir, self.cb_sd):
             w.blockSignals(True)
         self.ck_nup.setChecked(True)
         self.ck_dir.setChecked(True)
         for cb in (self.cb_comp, self.cb_dir, self.cb_sd):
-            cb.setCurrentIndex(0)
+            cb.setCurrentIndex(max(cb.findData(self._comp_default), 0) if cb is self.cb_comp and self._comp_default
+                               else 0)
             cb.setEnabled(True)
         for w in (self.ck_nup, self.ck_dir, self.cb_comp, self.cb_dir, self.cb_sd):
             w.blockSignals(False)
+        self.cb_comp.currentIndexChanged.emit(self.cb_comp.currentIndex())   # (su color: la de por defecto, dorada)
         self.changed.emit()
 
     def setEnabled(self, on: bool) -> None:  # noqa: N802

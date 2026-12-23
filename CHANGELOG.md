@@ -50,6 +50,9 @@
 - **MASCARAS**: el marco del icono de los juegos de Switch 1 está en `MASCARAS\icono_switch1.png` junto al programa;
   para cambiarlo, sustituye ese PNG (si lo borras, vuelve el de fábrica).
 - **Registro** en `logs\` (30 días) para encontrar fallos; nunca guarda claves.
+- **El nombre del juego se puede cambiar** en Extraer, Crear y Convertir (con «Restaurar» para volver al original):
+  va al `.nup`, a las carpetas, al `info.txt` y al título que enseñan los lanzadores; el `control.nacp` no se toca.
+- **LZ4B por defecto** en la compresión del NUP de Extraer, Crear y Convertir.
 
 ### English
 
@@ -99,6 +102,9 @@
 - **MASCARAS**: the frame for Switch 1 game icons is `MASCARAS\icono_switch1.png` next to the program; to change
   it, replace that PNG (delete it and the default one comes back).
 - **Log** in `logs\` (30 days) to track down problems; it never stores keys.
+- **The game's name can be changed** in Extract, Create and Convert (with «Restore» to go back to the original): it
+  goes into the `.nup`, the folders, `info.txt` and the title the launchers show; `control.nacp` is not touched.
+- **LZ4B by default** for the NUP compression in Extract, Create and Convert.
 
 ## 1.0 — primera versión pública
 

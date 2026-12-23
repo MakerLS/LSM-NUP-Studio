@@ -449,7 +449,7 @@ class PackPage(QWidget):
             self.preview.show_message(tr("No se prepara: falta el juego base (base/)"))
             return
         e = self.editor
-        self.preview.refresh(app_dir(), self._tid(), e.e_title.text().strip(), e.e_ver.text().strip(),
+        self.preview.refresh(app_dir(), self._tid(), e.current_title(), e.e_ver.text().strip(),
                              sum(p.size for p in self.pkgs) or None, self.out.choice())
 
     def _tid(self) -> str:
@@ -460,7 +460,7 @@ class PackPage(QWidget):
         """El NUP RAW va junto a la carpeta del dump: «Título [versión] [RAW].nup»."""
         e = self.editor
         return os.path.join(os.path.dirname(os.path.normpath(self.src)),
-                            nup_filename(e.e_title.text(), e.e_ver.text().strip(), "raw"))
+                            nup_filename(e.current_title(), e.e_ver.text().strip(), "raw"))
 
     def load(self, path: str):
         if self.jobs.busy:

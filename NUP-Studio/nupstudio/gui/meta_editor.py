@@ -1,4 +1,4 @@
-"""Panel «Imágenes» de Extraer NUP y Crear NUP: el título del juego (que se puede copiar), el icono y el banner."""
+"""Panel «Imágenes» de Extraer NUP y Crear NUP: el nombre del juego (se cambia y se copia), el icono y el banner."""
 from __future__ import annotations
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -21,8 +21,9 @@ class _IconFetched(QObject):
 class MetaEditor(QWidget):
     """Lo que se puede tocar del juego: el icono (va en el NUP y en la carpeta) y el banner para publicar,
     puestos a mano desde un archivo o un enlace. Si el juego no trae icono, se coge el de la eShop. El editor del
-    NUP se pone solo, sin enseñarlo. Título, versión visible y Build ID salen del juego tal cual (no se editan);
-    el Title ID solo aparece si no se ha podido leer."""
+    NUP se pone solo, sin enseñarlo. El nombre se puede cambiar (va al .nup, a las carpetas, al info.txt y al título
+    del NUP; el control.nacp no se toca), con «Restaurar» para volver al del juego. Versión visible y Build ID salen
+    del juego tal cual; el Title ID solo aparece si no se ha podido leer."""
     changed = Signal()
 
     def __init__(self, settings, title: str | None = None, with_tid: bool = False):
@@ -37,25 +38,39 @@ class MetaEditor(QWidget):
         lay = QVBoxLayout()
         lay.setContentsMargins(14, 12, 14, 14)
         lay.setSpacing(10)
-        # arriba, a todo lo ancho: el título del juego (se puede seleccionar y copiar, para buscar a mano)
+        # arriba, a todo lo ancho: el nombre del juego, que se puede cambiar (y copiar, para buscar a mano)
         top = QHBoxLayout()
-        self.h = QLabel(title or tr("Imágenes"))
+        self.h = QLabel(title or tr("Imágenes"))           # sin juego: el título del panel
         self.h.setObjectName("h2")
-        self.h.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.h.setCursor(Qt.IBeamCursor)
         top.setSpacing(10)
         top.addWidget(self.h)
+        self.e_title = QLineEdit()
+        self.e_title.setObjectName("title_edit")
+        self.e_title.setStyleSheet("QLineEdit#title_edit { font-size: 12pt; font-weight: 600; }")
+        self.e_title.setMinimumWidth(160)
+        self.e_title.setToolTip(tr("El nombre del juego: se usa en el .nup, las carpetas, el info.txt y el título "
+                                   "que enseñan los lanzadores. El control.nacp del juego no se toca."))
+        self.e_title.setVisible(False)
+        top.addWidget(self.e_title, 1)
+        self._orig_title = ""
+        self.b_reset = QPushButton(tr("Restaurar"))
+        self.b_reset.setToolTip(tr("Volver al nombre del juego"))
+        self.b_reset.clicked.connect(lambda: self.e_title.setText(self._orig_title))
+        self.b_reset.setVisible(False)
+        top.addWidget(self.b_reset, 0, Qt.AlignVCenter)
         self.b_copy = QPushButton(tr("Copiar"))             # justo detrás del nombre: un clic y está copiado
         self.b_copy.setToolTip(tr("Copiar el nombre del juego (para buscar sus imágenes a mano)"))
         self.b_copy.clicked.connect(self._copy_title)
         self.b_copy.setVisible(False)
         top.addWidget(self.b_copy, 0, Qt.AlignVCenter)
+        self._top_stretch = top.count()
         top.addStretch(1)
+        self._top = top
         lay.addLayout(top)
         form = QFormLayout()
         form.setVerticalSpacing(6)
         # título, versión y Build ID: no se enseñan ni se editan, pero se guardan (los usa la página)
-        self.e_title, self.e_pub, self.e_ver, self.e_bid = QLineEdit(), QLineEdit(), QLineEdit(), QLineEdit()
+        self.e_pub, self.e_ver, self.e_bid = QLineEdit(), QLineEdit(), QLineEdit()
         self._orig_bid = ""
         if edicion.FIXED_EDITOR:                       # el editor se pone solo, sin enseñarlo
             self.e_pub.setText(edicion.FIXED_EDITOR)
@@ -69,7 +84,7 @@ class MetaEditor(QWidget):
             form.addRow(tr("Title ID"), self.e_tid)
             self.l_tid = form.labelForField(self.e_tid)
             self.e_tid.textChanged.connect(self.changed)
-            self.e_tid.textChanged.connect(lambda t: self.art.set_game(t.strip(), self.e_title.text(),
+            self.e_tid.textChanged.connect(lambda t: self.art.set_game(t.strip(), self.current_title(),
                                                                        self.icon_bytes)
                                            if len(t.strip()) == 16 else None)
         lay.addLayout(form)
@@ -98,6 +113,7 @@ class MetaEditor(QWidget):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(card(lay, tone="red"))
         self.e_pub.textChanged.connect(self.changed)
+        self.e_title.textChanged.connect(self._title_edited)
 
     # --- datos ------------------------------------------------------------------
     def set_values(self, title: str, publisher: str, version: str, icon: bytes | None, title_id: str = "",
@@ -105,7 +121,11 @@ class MetaEditor(QWidget):
         self._orig_bid = build_id_text(build_id)
         self.e_bid.setText(self._orig_bid)
         self.e_bid.setCursorPosition(0)
-        self.e_title.setText(title or "")
+        self._orig_title = title or ""
+        self.e_title.blockSignals(True)
+        self.e_title.setText(self._orig_title)
+        self.e_title.setCursorPosition(0)
+        self.e_title.blockSignals(False)
         self.e_pub.setText(edicion.FIXED_EDITOR or publisher or "")
         self.e_ver.setText(version or "")
         self.icon_bytes = icon
@@ -113,7 +133,10 @@ class MetaEditor(QWidget):
         self.s_icon.setText(tr("Del juego") if icon else tr("Buscando en la eShop…") if len(title_id or "") == 16
                             else tr("No trae: ponlo a mano"))
         self.title_id = title_id
-        self.h.setText(title or tr("Imágenes"))
+        self.h.setVisible(not title)
+        self.e_title.setVisible(bool(title))
+        self.b_reset.setVisible(False)
+        self._top.setStretch(self._top_stretch, 0 if title else 1)
         self.b_copy.setVisible(bool(title))
         if self.e_tid is not None:
             self.e_tid.blockSignals(True)
@@ -150,16 +173,25 @@ class MetaEditor(QWidget):
         else:
             self.s_icon.setText(tr("No hay: ponlo a mano"))
 
+    def current_title(self) -> str:
+        """El nombre que se usará: el escrito o, si se deja vacío, el del juego."""
+        return self.e_title.text().strip() or self._orig_title
+
+    def _title_edited(self, _t: str):
+        self.b_reset.setVisible(self.e_title.text().strip() != self._orig_title)
+        self.art.set_game(self.title_id or "", self.current_title(), self.icon_bytes)
+        self.changed.emit()
+
     def _copy_title(self):
         from PySide6.QtWidgets import QApplication
-        QApplication.clipboard().setText(self.e_title.text().strip() or self.h.text())
+        QApplication.clipboard().setText(self.current_title() or self.h.text())
         self.b_copy.setText(tr("Copiado"))
         from PySide6.QtCore import QTimer
         QTimer.singleShot(1500, lambda: self.b_copy.setText(tr("Copiar")))
 
     def app_meta(self) -> AppMeta:
         """El Build ID no se edita: siempre el del NUP o el dump (build_id=None)."""
-        return AppMeta(title=self.e_title.text().strip(), publisher=edicion.FIXED_EDITOR or self.e_pub.text().strip(),
+        return AppMeta(title=self.current_title(), publisher=edicion.FIXED_EDITOR or self.e_pub.text().strip(),
                        display_version=self.e_ver.text().strip(), icon=self.icon_bytes)
 
     # --- icono ------------------------------------------------------------------

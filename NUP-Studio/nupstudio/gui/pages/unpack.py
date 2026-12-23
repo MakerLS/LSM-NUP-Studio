@@ -439,7 +439,7 @@ class UnpackPage(QWidget):
             self.preview.show_message(tr("No se prepara: falta el juego base (no se puede extraer)"))
             return
         a = self.editor
-        self.preview.refresh(app_dir(), self.reader.app_meta()[0].title_id_hex, a.e_title.text().strip(),
+        self.preview.refresh(app_dir(), self.reader.app_meta()[0].title_id_hex, a.current_title(),
                              a.e_ver.text().strip(), self.reader.stats()["unpacked"], self.out.choice())
 
     def _app_meta(self):

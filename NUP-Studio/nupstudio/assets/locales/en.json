@@ -525,5 +525,8 @@
  "Los NUP RAW y LZ4B, preparados para LayeredFS; la carpeta RAW, a su carpeta de juegos; y con sus carátulas.": "RAW and LZ4B NUPs, prepared for LayeredFS; the RAW folder, to its games folder; and with their covers.",
  "No hay claves: pon el prod.keys de tu Switch 1 (no el de Switch 2) en {path}": "No keys: put your Switch 1's prod.keys (not the Switch 2 one) in {path}",
  "Claves de Switch 1 listas (hasta firmware {fw})": "Switch 1 keys ready (up to firmware {fw})",
- "Claves de Switch 1 listas": "Switch 1 keys ready"
+ "Claves de Switch 1 listas": "Switch 1 keys ready",
+ "Restaurar": "Restore",
+ "Volver al nombre del juego": "Go back to the game's name",
+ "El nombre del juego: se usa en el .nup, las carpetas, el info.txt y el título que enseñan los lanzadores. El control.nacp del juego no se toca.": "The game's name: it is used in the .nup, the folders, info.txt and the title the launchers show. The game's control.nacp is not touched."
 }
